@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101426">
+    <title>Secure QR Generator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <a class="logo" href="#dashboard">🔐 Secure<span>QR</span></a>
+
+        <p class="nav-label">WORKSPACE</p>
+        <nav>
+            <a href="#dashboard">▦ Dashboard</a>
+            <a href="#generator">▣ Generate QR</a>
+            <a href="#scanner">⌗ QR Scanner</a>
+            <a href="#history">◷ QR History</a>
+        </nav>
+
+        <p class="nav-label">PREFERENCES</p>
+        <nav>
+            <a href="#settings">⚙ Settings</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="secure-indicator">● End-to-end encrypted</div>
+            <small>Secure QR Generator · v3.0</small>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="muted">SECURE FILE SHARING</p>
+                <h2>Workspace</h2>
+            </div>
+            <div class="topbar-tag">🔒 Protected</div>
+        </header>
+
+        <section id="dashboard" class="welcome-banner">
+            <div>
+                <span class="banner-label">WELCOME TO SECURE QR</span>
+                <h1>Your content.<br> Your privacy.</h1>
+                <p>Create password-protected QR codes and share them securely.</p>
+                <a href="#generator" class="banner-button">Create Secure QR →</a>
+            </div>
+            <div class="banner-art">▦</div>
+        </section>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-icon">▣</span>
+                <p>Total QR Codes</p>
+                <h2 id="totalQRCount">0</h2>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">◷</span>
+                <p>Saved History</p>
+                <h2 id="historyCount">0</h2>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">🔐</span>
+                <p>Encryption</p>
+                <h2>AES-256-GCM</h2>
+            </div>
+        </section>
+
+        <!-- GENERATOR -->
+        <section id="generator" class="content-grid">
+            <div class="panel">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">CREATE NEW</span>
+                        <h2>Generate Secure QR</h2>
+                        <p class="muted">Choose your content and protect it with a password.</p>
+                    </div>
+                    <span class="heading-icon">✦</span>
+                </div>
+
+                <label for="contentType">Content Type</label>
+                <select id="contentType">
+                    <option value="text">Text / Message</option>
+                    <option value="url">Website URL</option>
+                    <option value="file">Upload File</option>
+                </select>
+
+                <div id="textArea">
+                    <label for="qrContent">Enter Text</label>
+                    <textarea id="qrContent" placeholder="Write your private message here..."></textarea>
+                </div>
+
+                <div id="urlArea" class="hidden">
+                    <label for="qrUrl">Website URL</label>
+                    <input type="url" id="qrUrl" placeholder="https://example.com">
+                </div>
+
+                <div id="fileArea" class="hidden">
+                    <label for="qrFile">Choose File</label>
+                    <input type="file" id="qrFile"
+                        accept="image/*,video/*,audio/*,.pdf,.ppt,.pptx,.doc,.docx,.txt">
+                    <p class="muted">Maximum file size: 25 MB</p>
+                    <p id="selectedFile" class="file-name"></p>
+                </div>
+
+                <div class="password-grid">
+                    <div>
+                        <label for="qrPassword">Create Password</label>
+                        <input type="password" id="qrPassword" placeholder="Minimum 8 characters">
+                    </div>
+                    <div>
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input type="password" id="confirmPassword" placeholder="Confirm password">
+                    </div>
+                </div>
+
+                <div class="security-note">
+                    🔒 Your content is encrypted before cloud upload. Your password is never stored.
+                </div>
+
+                <button class="primary-btn" id="generateBtn" onclick="generateQR()">
+                    Generate Secure QR →
+                </button>
+                <p id="message" class="status-message" role="status"></p>
+            </div>
+
+            <div class="panel preview-panel">
+                <span class="eyebrow">YOUR QR CODE</span>
+                <h2>QR Preview</h2>
+
+                <div class="qr-placeholder">
+                    <div id="qrcode"></div>
+                    <p id="qrPlaceholderText">Your secure QR code will appear here.</p>
+                </div>
+
+                <button class="secondary-btn" id="downloadBtn" onclick="downloadQR()" disabled>
+                    ↓ Download QR Code
+                </button>
+                <p class="muted center">Scan using any standard mobile QR scanner.</p>
+            </div>
+        </section>
+
+        <!-- SCANNER -->
+        <section id="scanner" class="panel">
+            <span class="eyebrow">SCAN QR CODE</span>
+            <h2>QR Code Scanner</h2>
+            <p class="muted">Scan a Secure QR code using your camera or upload a QR image.</p>
+
+            <div id="reader"></div>
+
+            <div class="button-row">
+                <button class="primary-btn" onclick="startScanner()">Start Camera</button>
+                <button class="outline-btn" onclick="stopScanner()">Stop Camera</button>
+            </div>
+
+            <label for="qrImage">Upload QR Image</label>
+            <input type="file" id="qrImage" accept="image/*">
+            <p id="scanStatus" class="status-message"></p>
+        </section>
+
+        <!-- HISTORY -->
+        <section id="history" class="panel">
+            <span class="eyebrow">YOUR SAVED CODES</span>
+            <h2>QR Generation History</h2>
+            <p class="muted">Your recently generated QR codes on this browser.</p>
+            <div id="historyList">
+                <p class="muted">No history available.</p>
+            </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="settings" class="panel">
+            <span class="eyebrow">PERSONALIZE</span>
+            <h2>Settings</h2>
+
+            <div class="settings-row">
+                <div>
+                    <h3>Language</h3>
+                    <p class="muted">Choose your preferred language.</p>
+                </div>
+                <select id="languageSelect">
+                    <option value="en">English</option>
+                    <option value="ta">தமிழ்</option>
+                    <option value="te">తెలుగు</option>
+                    <option value="hi">हिन्दी</option>
+                </select>
+            </div>
+
+            <div class="settings-row">
+                <div>
+                    <h3>Appearance</h3>
+                    <p class="muted">Choose light or dark mode.</p>
+                </div>
+                <select id="themeSelect">
+                    <option value="dark">Dark Mode</option>
+                    <option value="light">Light Mode</option>
+                </select>
+            </div>
+
+            <div class="privacy-box">
+                <h3>🔐 Privacy Policy</h3>
+                <p class="muted">
+                    Your content is encrypted in your browser using AES-256-GCM.
+                    Your password is not uploaded or stored. Only encrypted content
+                    and required QR metadata are stored in the cloud.
+                </p>
+            </div>
+        </section>
+
+        <!-- DECRYPTION -->
+        <section id="decryptPanel" class="panel decrypt-panel hidden">
+            <div class="decrypt-icon">🔐</div>
+            <span class="eyebrow">PASSWORD PROTECTED</span>
+            <h2>Unlock Secure QR</h2>
+            <p id="decryptFileName" class="muted">Enter the password to access this content.</p>
+
+            <label for="decryptPassword">Enter Password</label>
+            <input type="password" id="decryptPassword" placeholder="Enter your QR password">
+
+            <button class="primary-btn" id="decryptBtn" onclick="decryptQR()">
+                Unlock Content →
+            </button>
+
+            <p id="decryptMessage" class="status-message" role="status"></p>
+            <div id="decryptedResult"></div>
+        </section>
+
+        <footer>Secure QR Generator · Diploma CSE Project</footer>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script src="script.js"></script>
+</body>
+</html>
